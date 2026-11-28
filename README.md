@@ -60,6 +60,28 @@ so the package doesn't claim one.
 `cbws.cli`
 : Installs the CLI.
 
+`cbws.registry`
+: Lets Docker and Podman pull from the CBWS registry as the machine's service account, with
+  no `docker login`. It sets up `docker-credential-cbws` from the CLI, which gets a token from
+  the metadata service:
+  - Podman, Skopeo and Buildah: `/etc/containers/registries.conf.d/50-cbws.conf`. A
+    `podman login` still takes priority.
+  - Docker: `credHelpers` in `~/.docker/config.json` of the users in `dockerUsers` (default
+    `root`). The rest of the file is left alone.
+  - `virtualisation.oci-containers` units get the helper on their `PATH`.
+
+  The helper only answers for CBWS registry hosts, so other registries are not affected.
+  Create the machine with `--service-account`, and give that account
+  `services/registry.cbws.cloud/roles/reader` on the project with the images.
+
+  ```nix
+  {
+    cbws.registry.enable = true;
+    virtualisation.oci-containers.containers.app.image =
+      "nl-ein.registry.cbws.cloud/my-project/my-repository/app:1.0";
+  }
+  ```
+
 ## Image
 
 The image is NixOS with cloud-init, the agent and the CLI. Its configuration is
@@ -82,6 +104,8 @@ ssh root@<address>
 - cloud-init (OpenStack data source) sets the hostname and the SSH keys for `root`, and runs
   user data: users, `write_files`, `runcmd` and so on.
 - The platform console logs in as `root` with its certificates.
+- `cbws.registry` is on, so Docker or Podman can pull from the CBWS registry as the machine's
+  service account once you install them.
 - The root filesystem grows to fill the disk on first boot.
 - Machines boot with BIOS. The disk has an EFI partition as well, so the image also boots
   with UEFI.
@@ -112,7 +136,18 @@ the disk name can differ between machine types.
 |---|---|
 | `ci.yml` | Push and pull request: `nix flake check` and the image for each release |
 | `update.yml` | Daily: update the package pins |
-| `image.yml` | Weekly and by hand: build a new image with Packer |
+| `image.yml` | Weekly and by hand: build a new image with Packer, then test it end to end |
+
+The end-to-end test, [`e2e/run.sh`](e2e/run.sh), starts a machine from the new image with a
+service account and checks:
+
+- Docker and Podman pull and run a private image from the CBWS registry, both by hand and from
+  an `oci-containers` unit, and are refused once the helper is removed.
+- sshd accepts the agent's setup for platform logins.
+- A line written to the journal arrives in the project's logging service.
+
+The machine is deleted afterwards. To run it yourself you need `cbws`, `nix`, `jq` and `ssh`,
+and credentials that can create machines in the test project.
 
 The image workflow authenticates with
 [cbws-auth-action](https://github.com/Marlinc/cbws-auth-action) through workload identity
