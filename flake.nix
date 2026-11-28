@@ -21,6 +21,48 @@
       cbws-compute-agent = final.callPackage ./pkgs/cbws-compute-agent.nix {};
     };
 
+    nixosModules = {
+      default = ./modules;
+      platform = ./modules/platform.nix;
+      computeAgent = ./modules/compute-agent.nix;
+      cli = ./modules/cli.nix;
+    };
+
+    checks.${system} = {
+      inherit (self.packages.${system}) cbws-cli cbws-compute-agent;
+
+      module = let
+        machine = nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = [
+            self.nixosModules.default
+            {
+              boot.isContainer = true;
+              networking.useHostResolvConf = false;
+              system.stateVersion = "26.05";
+              services.openssh.enable = true;
+              networking.useNetworkd = true;
+              systemd.network.networks."10-ens3".matchConfig.Name = "ens3";
+              cbws.platform = {
+                enable = true;
+                metadataRoute = {
+                  enable = true;
+                  network = "10-ens3";
+                };
+              };
+              cbws.computeAgent = {
+                enable = true;
+                sshLogin.enable = true;
+                machineLogs = true;
+              };
+              cbws.cli.enable = true;
+            }
+          ];
+        };
+      in
+        machine.config.system.build.toplevel;
+    };
+
     formatter.${system} = pkgs.alejandra;
   };
 }
