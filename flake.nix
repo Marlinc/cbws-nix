@@ -1,11 +1,18 @@
 {
   description = "NixOS support for the CBWS cloud platform";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
 
   outputs = {
     self,
     nixpkgs,
+    disko,
   }: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
@@ -26,6 +33,15 @@
       platform = ./modules/platform.nix;
       computeAgent = ./modules/compute-agent.nix;
       cli = ./modules/cli.nix;
+    };
+
+    nixosConfigurations.image = nixpkgs.lib.nixosSystem {
+      inherit system;
+      modules = [
+        disko.nixosModules.disko
+        self.nixosModules.default
+        ./image/configuration.nix
+      ];
     };
 
     checks.${system} = {

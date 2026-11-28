@@ -123,7 +123,9 @@ in {
 
     systemd.services.cbws-compute-agent = {
       description = "CBWS Compute agent";
-      after = ["network-online.target"];
+      # On first boot the agent would otherwise test its sshd drop-in before
+      # the host keys exist, conclude sshd rejects it, and not try again.
+      after = ["network-online.target"] ++ lib.optional cfg.sshLogin.enable "sshd-keygen.service";
       wants = ["network-online.target"];
       wantedBy = ["multi-user.target"];
       startLimitIntervalSec = 0;
