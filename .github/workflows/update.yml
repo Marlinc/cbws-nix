@@ -1,7 +1,5 @@
 name: Update packages
 
-# apt.cbws.cloud only serves the latest version of each package, so the pins
-# have to follow it or the flake stops building.
 on:
   schedule:
     - cron: "17 5 * * *"

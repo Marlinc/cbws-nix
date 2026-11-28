@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Point both packages at the newest .deb on apt.cbws.cloud. The repository
-# only keeps the latest version, so an old pin stops building soon after a
-# release.
+# Point both packages at the newest .deb on apt.cbws.cloud.
 set -euo pipefail
 cd "$(dirname "$0")"
 
