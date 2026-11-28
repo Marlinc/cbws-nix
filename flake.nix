@@ -99,10 +99,11 @@
         value = image release np [];
       })
       releases
-      // {
-        e2e-podman = image "2605" nixpkgs [(import ./e2e/configuration.nix "podman")];
-        e2e-docker = image "2605" nixpkgs [(import ./e2e/configuration.nix "docker")];
-      };
+      // nixpkgs.lib.concatMapAttrs (release: np:
+        nixpkgs.lib.genAttrs' ["podman" "docker"] (backend:
+          nixpkgs.lib.nameValuePair "e2e-${backend}-${release}"
+          (image release np [(import ./e2e/configuration.nix backend)])))
+      releases;
 
     checks.${system} =
       {

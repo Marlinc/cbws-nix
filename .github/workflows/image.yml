@@ -30,3 +30,29 @@ jobs:
 
       - run: packer init images/
       - run: packer build -color=false -var release=${{ matrix.release }} images/
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ["2605"]
+    concurrency: e2e-${{ matrix.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+
+      - uses: Marlinc/cbws-auth-action@v0
+        with:
+          workload-identity-provider: ${{ vars.CBWS_PROVIDER }}
+          service-account: ${{ vars.CBWS_SERVICE_ACCOUNT }}
+          project: playground
+
+      - run: nix profile add .#cbws-cli
+
+      - run: ./e2e/run.sh
+        env:
+          RELEASE: ${{ matrix.release }}
+          IMAGE: projects/${{ vars.CBWS_IMAGE_PROJECT }}/families/nixos-${{ matrix.release }}
+          NAME: cbws-nix-e2e-${{ github.run_id }}-${{ matrix.release }}
