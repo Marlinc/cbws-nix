@@ -18,10 +18,6 @@ Both are repackaged from the `.deb` files on `apt.cbws.cloud`, for `x86_64-linux
 nix run github:Marlinc/cbws-nix#cbws-cli -- --help
 ```
 
-The apt repository only keeps the latest version of each package, so a workflow checks for new
-versions every day and updates the pins. An old revision of this flake stops building once CBWS
-publishes a newer release.
-
 The CLI's `.deb` includes the Apache 2.0 licence. The agent's `.deb` has no licence information,
 so the package doesn't claim one.
 
