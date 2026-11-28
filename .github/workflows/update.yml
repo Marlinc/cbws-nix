@@ -1,0 +1,27 @@
+name: Update packages
+
+# apt.cbws.cloud only serves the latest version of each package, so the pins
+# have to follow it or the flake stops building.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - run: ./pkgs/update.sh
+      - name: Commit
+        run: |
+          git diff --quiet && exit 0
+          nix flake check -L
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update CBWS packages"
+          git push
