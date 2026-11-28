@@ -52,6 +52,37 @@
     settings = {
       ssh_deletekeys = false;
       ssh_genkeytypes = [];
+
+      # The NixOS default leaves out set_hostname, so a hostname from user
+      # data never applies on first boot.
+      cloud_init_modules = [
+        "migrator"
+        "seed_random"
+        "bootcmd"
+        "write-files"
+        "growpart"
+        "resizefs"
+        "set_hostname"
+        "update_hostname"
+        "resolv_conf"
+        "ca-certs"
+        "rsyslog"
+        "users-groups"
+      ];
+
+      # keys-to-console needs a helper script the package doesn't ship.
+      cloud_final_modules = [
+        "rightscale_userdata"
+        "scripts-vendor"
+        "scripts-per-once"
+        "scripts-per-boot"
+        "scripts-per-instance"
+        "scripts-user"
+        "ssh-authkey-fingerprints"
+        "phone-home"
+        "final-message"
+        "power-state-change"
+      ];
     };
   };
 
