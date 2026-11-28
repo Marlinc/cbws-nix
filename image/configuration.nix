@@ -47,6 +47,12 @@
   services.cloud-init = {
     enable = true;
     network.enable = false;
+    # Host keys are sshd-keygen's job. Letting cloud-init generate them too
+    # races it on first boot.
+    settings = {
+      ssh_deletekeys = false;
+      ssh_genkeytypes = [];
+    };
   };
 
   services.openssh = {
