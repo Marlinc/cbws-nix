@@ -26,15 +26,17 @@
 
     stateVersion = release: "${builtins.substring 0 2 release}.${builtins.substring 2 2 release}";
 
-    image = release: np:
+    image = release: np: extra:
       np.lib.nixosSystem {
         inherit system;
-        modules = [
-          disko.nixosModules.disko
-          self.nixosModules.default
-          ./image/configuration.nix
-          {system.stateVersion = stateVersion release;}
-        ];
+        modules =
+          [
+            disko.nixosModules.disko
+            self.nixosModules.default
+            ./image/configuration.nix
+            {system.stateVersion = stateVersion release;}
+          ]
+          ++ extra;
       };
 
     moduleTest = release: np:
@@ -62,6 +64,8 @@
               machineLogs = true;
             };
             cbws.cli.enable = true;
+            cbws.registry.enable = true;
+            virtualisation.oci-containers.containers.app.image = "nl-ein.registry.cbws.cloud/example/app";
           }
         ];
       })
@@ -86,14 +90,19 @@
       platform = ./modules/platform.nix;
       computeAgent = ./modules/compute-agent.nix;
       cli = ./modules/cli.nix;
+      registry = ./modules/registry.nix;
     };
 
     nixosConfigurations =
       nixpkgs.lib.mapAttrs' (release: np: {
         name = "image-${release}";
-        value = image release np;
+        value = image release np [];
       })
-      releases;
+      releases
+      // {
+        e2e-podman = image "2605" nixpkgs [(import ./e2e/configuration.nix "podman")];
+        e2e-docker = image "2605" nixpkgs [(import ./e2e/configuration.nix "docker")];
+      };
 
     checks.${system} =
       {

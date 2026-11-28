@@ -98,6 +98,7 @@
     sshLogin.enable = true;
   };
   cbws.cli.enable = true;
+  cbws.registry.enable = true;
 
   nix.settings.experimental-features = ["nix-command" "flakes"];
 }
