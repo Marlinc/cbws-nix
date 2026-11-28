@@ -56,7 +56,6 @@
       # The NixOS default leaves out set_hostname, so a hostname from user
       # data never applies on first boot.
       cloud_init_modules = [
-        "migrator"
         "seed_random"
         "bootcmd"
         "write-files"
@@ -72,7 +71,6 @@
 
       # keys-to-console needs a helper script the package doesn't ship.
       cloud_final_modules = [
-        "rightscale_userdata"
         "scripts-vendor"
         "scripts-per-once"
         "scripts-per-boot"
@@ -102,6 +100,4 @@
   cbws.cli.enable = true;
 
   nix.settings.experimental-features = ["nix-command" "flakes"];
-
-  system.stateVersion = "26.05";
 }

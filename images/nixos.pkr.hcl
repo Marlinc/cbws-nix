@@ -23,8 +23,13 @@ variable "release" {
 }
 
 variable "flake" {
-  type    = string
-  default = ".#image"
+  type        = string
+  default     = ""
+  description = "Flake output to install. Defaults to .#image-<release>."
+}
+
+locals {
+  flake = var.flake != "" ? var.flake : ".#image-${var.release}"
 }
 
 source "cbws-machine" "nixos" {
@@ -48,7 +53,7 @@ build {
     env = {
       HOST    = build.Host
       SSH_KEY = build.SSHPrivateKey
-      FLAKE   = var.flake
+      FLAKE   = local.flake
     }
     inline = [
       "set -eu",

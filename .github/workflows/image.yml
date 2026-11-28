@@ -9,11 +9,14 @@ permissions:
   contents: read
   id-token: write
 
-concurrency: image
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ["2605"]
+    concurrency: image-${{ matrix.release }}
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
@@ -26,4 +29,4 @@ jobs:
           project: ${{ vars.CBWS_IMAGE_PROJECT }}
 
       - run: packer init images/
-      - run: packer build -color=false images/
+      - run: packer build -color=false -var release=${{ matrix.release }} images/
