@@ -86,13 +86,13 @@ so the package doesn't claim one.
 
 The image is NixOS with cloud-init, the agent and the CLI. Its configuration is
 [`image/configuration.nix`](image/configuration.nix). There is one image family per NixOS
-release, such as `nixos-2605`.
+release: `nixos-2605` and `nixos-2611`.
 
 Start a machine from the published images:
 
 ```sh
 cbws compute machines create my-machine zones/nl-ein-1/types/g4.1 \
-  --image projects/nixos-images/families/nixos-2605 \
+  --image projects/nixos-images/families/nixos-2611 \
   --ssh-key ~/.ssh/id_ed25519.pub
 ssh root@<address>
 ```
