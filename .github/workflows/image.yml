@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        release: ["2605"]
+        release: ["2605", "2611"]
     concurrency: image-${{ matrix.release }}
     steps:
       - uses: actions/checkout@v7
@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        release: ["2605"]
+        release: ["2605", "2611"]
     concurrency: e2e-${{ matrix.release }}
     steps:
       - uses: actions/checkout@v7
