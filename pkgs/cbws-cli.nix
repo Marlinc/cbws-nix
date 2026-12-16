@@ -7,12 +7,12 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "cbws-cli";
-  version = "0.93.0";
+  version = "0.93.1";
 
   # apt.cbws.cloud only listens on port 80; https hangs instead of failing.
   src = fetchurl {
     url = "http://apt.cbws.cloud/pool/main/c/cbws-cli/cbws-cli_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-B6IDcCc9b7rjgvrJOcUhcNi4xGP8dN7Vt8LMIiD5R6Y=";
+    hash = "sha256-2v//Y0FryBcXzAYrHnvtJMuWs5W6HRnUtjPUS4UUagU=";
   };
 
   nativeBuildInputs = [binutils installShellFiles];
